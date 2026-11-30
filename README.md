@@ -2,6 +2,11 @@
 
 End-to-end credit risk project: modelling, **business-driven decisions**, **calibration**, **fairness audit**,
 **explainability**, **drift monitoring**, a **FastAPI** scoring service, an **Airflow** DAG and a **PostgreSQL → Power BI** mart.
+## Demo
+![Dashboard](screenshots/dashboard1.png)
+![Loan performance](screenshots/dashboard2.png)
+![Risk insights](screenshots/dashboard3.png)
+![Model report](screenshots/report.png)
 
 ## Quick start
 ```bash

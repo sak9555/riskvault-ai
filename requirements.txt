@@ -1,0 +1,11 @@
+numpy
+pandas
+scikit-learn
+joblib
+matplotlib
+xgboost
+shap
+fastapi
+uvicorn
+pydantic
+pytest
