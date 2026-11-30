@@ -1,0 +1,33 @@
+{
+  "best_model": "WoE Scorecard (LogReg)",
+  "validation": {
+    "WoE Scorecard (LogReg)": {
+      "AUC": 0.8662814244565623,
+      "PR_AUC": 0.7379132774223661,
+      "KS": 0.5905027589044735,
+      "Brier": 0.09424310050923879
+    },
+    "Random Forest": {
+      "AUC": 0.8635889410537297,
+      "PR_AUC": 0.7363566829510848,
+      "KS": 0.5796955646925028,
+      "Brier": 0.09457321513542133
+    },
+    "XGBoost": {
+      "AUC": 0.8631890646077216,
+      "PR_AUC": 0.7353021012851768,
+      "KS": 0.5775247296986428,
+      "Brier": 0.0949263647198677
+    }
+  },
+  "test_AUC": 0.860176251233546,
+  "test_KS": 0.5593459876846776,
+  "brier_raw": 0.09281537768938855,
+  "brier_calibrated": 0.09291059744757368,
+  "cutoff": 0.38000000000000006,
+  "approval_rate": 0.8345,
+  "default_rate_approved": 0.09786299181146395,
+  "profit_approve_all": -1070827.71,
+  "profit_optimal": 5663418.12,
+  "profit_uplift_usd": 6734245.83
+}

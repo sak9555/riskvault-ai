@@ -1,0 +1,103 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RiskVault AI Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#eef2f5;--card:#fff;--tx:#12202c;--mu:#6a7b89;--ac:#0f9d8a;--bd:#dde4ea;--sh:0 2px 10px rgba(20,40,60,.07);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0c1218;--card:#161f28;--tx:#e8eef2;--mu:#8da0ae;--bd:#25313c;--sh:none;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 system-ui,-apple-system,sans-serif;padding:14px;max-width:1280px;margin:auto}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:.5px}
+.logo i{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#0f9d8a,#1b6ca8);display:grid;place-items:center;color:#fff;font-style:normal}
+.logo small{display:block;font-weight:500;font-size:11px;color:var(--mu);letter-spacing:0}
+nav{display:flex;gap:4px;background:var(--card);padding:4px;border-radius:12px;box-shadow:var(--sh);overflow-x:auto}
+nav button{border:0;background:none;color:var(--mu);padding:8px 14px;border-radius:9px;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer}
+nav button.on{background:var(--ac);color:#fff}
+.f{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
+.f select,.f button{padding:8px 10px;border-radius:9px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:13px}
+.f button{cursor:pointer;color:var(--ac);font-weight:600}.f span{color:var(--mu);font-size:12px}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.c{background:var(--card);border-radius:14px;padding:14px;box-shadow:var(--sh);border:1px solid var(--bd);min-width:0}
+.k span{color:var(--mu);font-size:12px}.k b{display:block;font-size:26px;margin-top:2px}
+.k:nth-child(1){border-top:3px solid #0f9d8a}.k:nth-child(2){border-top:3px solid #1b6ca8}.k:nth-child(3){border-top:3px solid #7c5cd6}
+.k:nth-child(4){border-top:3px solid #f2a93b}.k:nth-child(5){border-top:3px solid #e5484d}.k:nth-child(6){border-top:3px solid #5b6b7a}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin-bottom:10px}
+h2{font-size:13px;margin:0 0 8px;font-weight:700}h2 em{font-weight:400;color:var(--mu);font-style:normal;font-size:11px}
+.ch{height:245px;position:relative}.tab{display:none}.tab.on{display:block}
+table{width:100%;border-collapse:collapse;font-size:12px;text-align:center}td,th{padding:7px 3px;border-radius:5px}th{color:var(--mu);font-weight:600}td:first-child,th:first-child{text-align:left;white-space:nowrap}
+.note{color:var(--mu);font-size:11px;margin-top:8px}
+</style></head><body>
+<header><div class="logo"><i>🛡</i><div>RISKVAULT AI<small>Credit risk &amp; loan default intelligence</small></div></div>
+<nav><button class="on" data-t="a">Demographics &amp; Borrowing</button><button data-t="b">Loan Performance &amp; Default</button><button data-t="c">Credit Risk Insights</button></nav></header>
+<div class="f"><span>Filters</span><select id="fy"></select><select id="fi"></select><select id="fg"></select><select id="fs"></select><button id="rs">Reset</button><span id="cnt"></span></div>
+<div class="kp"><div class="c k"><span>Total loan amount</span><b id="k1"></b></div><div class="c k"><span>Avg interest rate</span><b id="k2"></b></div><div class="c k"><span>Avg loan size</span><b id="k3"></b></div>
+<div class="c k"><span>Predicted default</span><b id="k4"></b></div><div class="c k"><span>Actual default</span><b id="k5"></b></div><div class="c k"><span>Model AUC / KS</span><b id="k6"></b></div></div>
+
+<section id="a" class="tab on"><div class="g">
+<div class="c"><h2>Loans by age band</h2><div class="ch"><canvas id="a1"></canvas></div></div>
+<div class="c"><h2>Gender split</h2><div class="ch"><canvas id="a2"></canvas></div></div>
+<div class="c"><h2>Avg loan amount by intent</h2><div class="ch"><canvas id="a3"></canvas></div></div>
+<div class="c"><h2>Avg interest rate by grade</h2><div class="ch"><canvas id="a4"></canvas></div></div></div></section>
+
+<section id="b" class="tab"><div class="g">
+<div class="c"><h2>Actual default by loan intent <em>· click a slice to filter</em></h2><div class="ch"><canvas id="b1"></canvas></div></div>
+<div class="c"><h2>Actual default by loan grade <em>· click a bar to filter</em></h2><div class="ch"><canvas id="b2"></canvas></div></div>
+<div class="c"><h2>Actual vs predicted default by quarter</h2><div class="ch"><canvas id="b3"></canvas></div></div>
+<div class="c"><h2>Actual default by age</h2><div class="ch"><canvas id="b4"></canvas></div></div></div></section>
+
+<section id="c" class="tab"><div class="g">
+<div class="c"><h2>Loans by risk bucket</h2><div class="ch"><canvas id="c1"></canvas></div></div>
+<div class="c"><h2>Calibration <em>· predicted vs actual by decile</em></h2><div class="ch"><canvas id="c2"></canvas></div></div>
+<div class="c" style="grid-column:1/-1"><h2>Default-rate heatmap <em>· intent × grade (actual %)</em></h2><div style="overflow-x:auto"><table id="hm"></table></div>
+<div class="note">Model: logistic regression trained in-browser on 80% of 4,000 synthetic loans; AUC/KS shown on the filtered selection. Full XGBoost + WoE scorecard pipeline is in the Python project.</div></div></div></section>
+
+<script>
+const $=i=>document.getElementById(i);let S=7;
+const R=()=>{S|=0;S=S+0x6D2B79F5|0;let t=Math.imul(S^S>>>15,1|S);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},N=()=>Math.sqrt(-2*Math.log(R()+1e-9))*Math.cos(6.283*R());
+const IN=['Venture','Education','Personal','Home improvement','Medical','Debt consolidation'],IO=[-.5,-.3,0,.1,.3,.5],GR=[...'ABCDEFG'],AB=['18-25','26-35','36-45','46-55','56+'],bd=a=>a<26?0:a<36?1:a<46?2:a<56?3:4;
+const D=[];for(let i=0;i<4000;i++){const age=18+Math.floor(Math.pow(R(),1.4)*47),inc=Math.exp(10.4+.5*N()),amt=Math.round((1000+Math.pow(R(),1.5)*34000)/100)*100,rate=6+R()*18,dti=.05+R()*.45,it=Math.floor(R()*6);
+const z=-5+.19*rate+3.2*dti+3e-5*amt-2e-5*inc+.02*Math.max(0,30-age)+IO[it]+.4*N();
+D.push({age,inc,amt,rate,dti,it,sx:R()<.5?'Female':'Male',yr:2023+Math.floor(R()*3),q:1+Math.floor(R()*4),y:R()<1/(1+Math.exp(-z))?1:0,g:Math.max(0,Math.min(6,Math.floor((z+.3*N()+2.6)/.8)))})}
+const X=l=>[l.age,Math.log(l.inc),l.amt/1e4,l.rate,l.dti,...[1,2,3,4,5].map(k=>l.it==k?1:0)],m=10,tr=D.slice(0,3200);
+const mu=Array(m).fill(0),sd=Array(m).fill(0);D.forEach(l=>l.x=X(l));tr.forEach(l=>l.x.forEach((v,j)=>mu[j]+=v/3200));tr.forEach(l=>l.x.forEach((v,j)=>sd[j]+=(v-mu[j])**2/3200));sd.forEach((v,j)=>sd[j]=Math.sqrt(v)||1);
+D.forEach(l=>l.zx=l.x.map((v,j)=>(v-mu[j])/sd[j]));let w=Array(m).fill(0),b=0;const sg=z=>1/(1+Math.exp(-z)),lg=zx=>b+zx.reduce((s,v,j)=>s+v*w[j],0);
+for(let e=0;e<250;e++){const gw=Array(m).fill(0);let gb=0;tr.forEach(l=>{const p=sg(lg(l.zx))-l.y;gb+=p;l.zx.forEach((v,j)=>gw[j]+=p*v)});w=w.map((v,j)=>v-.5*gw[j]/3200);b-=.5*gb/3200}
+D.forEach(l=>l.p=sg(lg(l.zx)));
+const mean=(a,f)=>a.length?a.reduce((s,l)=>s+f(l),0)/a.length:0,pc=(a,f)=>+(mean(a,f)*100).toFixed(1),fm=n=>n>=1e6?(n/1e6).toFixed(1)+'M':(n/1e3).toFixed(0)+'K';
+function auc(a){const s=a.map(l=>[l.p,l.y]).sort((x,y)=>x[0]-y[0]);let r=0,np=0;s.forEach((v,i)=>{if(v[1]){r+=i+1;np++}});return np&&np<s.length?(r-np*(np+1)/2)/(np*(s.length-np)):0}
+function ks(a){const s=[...a].sort((x,y)=>y.p-x.p),P=a.reduce((t,l)=>t+l.y,0),Ng=a.length-P;let c=0,g=0,mx=0;s.forEach(l=>{l.y?c++:g++;mx=Math.max(mx,Math.abs(c/(P||1)-g/(Ng||1)))});return mx}
+const F={y:'',i:'',g:'',s:''},rows=()=>D.filter(l=>(!F.y||l.yr==F.y)&&(!F.i||IN[l.it]==F.i)&&(!F.g||GR[l.g]==F.g)&&(!F.s||l.sx==F.s));
+const fill=(id,h,arr)=>{$(id).add(new Option(h,''));arr.forEach(v=>$(id).add(new Option(v,v)))};
+fill('fy','All years',[2023,2024,2025]);fill('fi','All intents',IN);fill('fg','All grades',GR);fill('fs','All genders',['Female','Male']);
+const cs=getComputedStyle(document.documentElement);Chart.defaults.color=cs.getPropertyValue('--mu').trim();Chart.defaults.borderColor=cs.getPropertyValue('--bd').trim();Chart.defaults.maintainAspectRatio=false;Chart.defaults.font.size=11;
+const PAL=['#0f9d8a','#1b6ca8','#7c5cd6','#f2a93b','#e5484d','#5b6b7a'],C={},NL={plugins:{legend:{display:false}}};
+const mk=(id,type,o={},ds=[{}])=>C[id]=new Chart($(id),{type,data:{labels:[],datasets:ds},options:{...NL,...o}});
+const bar=(c)=>({borderRadius:5,backgroundColor:c||PAL[0]});
+mk('a1','bar',{},[bar()]);mk('a2','doughnut',{plugins:{legend:{position:'bottom'}}},[{backgroundColor:[PAL[2],PAL[0]]}]);
+mk('a3','bar',{indexAxis:'y'},[bar(PAL[1])]);mk('a4','bar',{},[bar(PAL[3])]);
+mk('b1','doughnut',{plugins:{legend:{position:'right',labels:{boxWidth:10}}},onClick:(e,x)=>{if(x.length){F.i=IN[x[0].index];sync()}}},[{backgroundColor:PAL.concat()}]);
+mk('b2','bar',{indexAxis:'y',onClick:(e,x)=>{if(x.length){F.g=GR[x[0].index];sync()}}},[bar()]);
+mk('b3','line',{plugins:{legend:{position:'bottom'}}},[{label:'Actual %',borderColor:PAL[4],tension:.3},{label:'Predicted %',borderColor:PAL[0],borderDash:[5,4],tension:.3}]);
+mk('b4','line',{},[{borderColor:PAL[2],tension:.3,fill:true,backgroundColor:'rgba(124,92,214,.12)',pointRadius:2}]);
+mk('c1','bar',{},[{borderRadius:5,backgroundColor:['#0f9d8a','#f2a93b','#f0702a','#e5484d']}]);
+mk('c2','scatter',{plugins:{legend:{position:'bottom'}},scales:{x:{title:{display:true,text:'Predicted %'}},y:{title:{display:true,text:'Actual %'}}}},[{label:'Deciles',showLine:true,borderColor:PAL[0],backgroundColor:PAL[0]},{label:'Perfect',showLine:true,borderColor:'#999',borderDash:[4,4],pointRadius:0}]);
+const up=(id,l,...d)=>{C[id].data.labels=l;d.forEach((v,i)=>C[id].data.datasets[i].data=v);C[id].update()};
+function render(){const a=rows();$('cnt').textContent=a.length.toLocaleString()+' loans';
+$('k1').textContent='$'+fm(a.reduce((s,l)=>s+l.amt,0));$('k2').textContent=mean(a,l=>l.rate).toFixed(2)+'%';$('k3').textContent='$'+Math.round(mean(a,l=>l.amt)).toLocaleString();
+$('k4').textContent=pc(a,l=>l.p)+'%';$('k5').textContent=pc(a,l=>l.y)+'%';$('k6').textContent=a.length>50?auc(a).toFixed(2)+' / '+ks(a).toFixed(2):'–';
+const by=(n,f)=>[...Array(n)].map((_,k)=>a.filter(l=>f(l)==k));
+up('a1',AB,by(5,l=>bd(l.age)).map(x=>x.length));up('a2',['Female','Male'],[a.filter(l=>l.sx=='Female').length,a.filter(l=>l.sx=='Male').length]);
+up('a3',IN,by(6,l=>l.it).map(x=>Math.round(mean(x,l=>l.amt))));up('a4',GR,by(7,l=>l.g).map(x=>+mean(x,l=>l.rate).toFixed(1)));
+up('b1',IN,by(6,l=>l.it).map(x=>pc(x,l=>l.y)));up('b2',GR,by(7,l=>l.g).map(x=>pc(x,l=>l.y)));
+const qs=[];[2023,2024,2025].forEach(y=>[1,2,3,4].forEach(q=>{const x=a.filter(l=>l.yr==y&&l.q==q);if(x.length)qs.push([y+' Q'+q,pc(x,l=>l.y),pc(x,l=>l.p)])}));
+up('b3',qs.map(q=>q[0]),qs.map(q=>q[1]),qs.map(q=>q[2]));up('b4',AB,by(5,l=>bd(l.age)).map(x=>pc(x,l=>l.y)));
+up('c1',['Low <10%','Medium 10-25%','High 25-45%','Very high >45%'],[0,1,2,3].map(k=>a.filter(l=>(l.p<.1?0:l.p<.25?1:l.p<.45?2:3)==k).length));
+const s=[...a].sort((x,y)=>x.p-y.p),d=Math.max(1,Math.floor(s.length/10)),pts=[];for(let i=0;i<10;i++){const q=s.slice(i*d,i==9?s.length:(i+1)*d);if(q.length)pts.push({x:pc(q,l=>l.p),y:pc(q,l=>l.y)})}
+up('c2',[],pts,[{x:0,y:0},{x:70,y:70}]);
+let h='<tr><th></th>'+GR.map(g=>'<th>'+g+'</th>').join('')+'</tr>';IN.forEach((n,i)=>{h+='<tr><td>'+n+'</td>'+GR.map((_,g)=>{const x=a.filter(l=>l.it==i&&l.g==g);if(x.length<12)return'<td>–</td>';const r=mean(x,l=>l.y);return`<td style="background:rgba(229,72,77,${Math.min(.85,r*1.1+.05)});color:${r>.4?'#fff':'inherit'}">${(r*100).toFixed(0)}%</td>`}).join('')+'</tr>'});$('hm').innerHTML=h}
+function sync(){$('fy').value=F.y;$('fi').value=F.i;$('fg').value=F.g;$('fs').value=F.s;render()}
+[['fy','y'],['fi','i'],['fg','g'],['fs','s']].forEach(([id,k])=>$(id).onchange=e=>{F[k]=e.target.value;render()});
+$('rs').onclick=()=>{F.y=F.i=F.g=F.s='';sync()};
+document.querySelectorAll('nav button').forEach(B=>B.onclick=()=>{document.querySelectorAll('nav button,.tab').forEach(e=>e.classList.remove('on'));B.classList.add('on');$(B.dataset.t).classList.add('on');Object.values(C).forEach(c=>c.resize())});
+render();
+</script></body></html>

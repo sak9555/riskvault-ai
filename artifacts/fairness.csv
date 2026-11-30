@@ -1,0 +1,7 @@
+attribute,group,n,approval_rate,default_rate_approved,auc,disparate_impact,passes_4_5_rule
+person_gender,F,3017,0.8399,0.0947,0.8567,1.0,True
+person_gender,M,2983,0.829,0.1011,0.8635,0.9871,True
+band,<=25,482,0.7905,0.105,0.8585,0.9351,True
+band,26-35,2386,0.8453,0.0977,0.8508,1.0,True
+band,36-50,2480,0.8359,0.0974,0.8724,0.9888,True
+band,50+,652,0.8221,0.0951,0.8482,0.9725,True
