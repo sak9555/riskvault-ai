@@ -5,6 +5,8 @@ from pydantic import BaseModel, Field
 from src.score import score_one, bundle
 
 app = FastAPI(title="RiskVault AI", version="1.0")
+from fastapi.middleware.cors import CORSMiddleware
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 
 class Applicant(BaseModel):
