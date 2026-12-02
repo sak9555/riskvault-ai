@@ -48,5 +48,5 @@ Honest note: on this data the scorecard is within ~0.003 AUC of gradient boostin
 
 ## Power BI
 Connect to PostgreSQL view `mart_default_insights` (`sql/schema.sql`) to rebuild the NOVA dashboard (intent, grade, age, risk bucket, quarter drill).
-## AWS deployment (prepared)
-`deploy/aws/` has scripts and a step-by-step guide to run this API on EC2 (Docker), store model artifacts in S3, use an IAM role instead of keys, and ship logs to CloudWatch. Not yet deployed; the live demo runs on Render.
+## AWS deployment
+Deployed and tested on 2 Dec 2026 (AWS Free plan, Sydney `ap-southeast-2`): the Docker image ran on EC2 (t3.micro) with an IAM role instead of access keys, model artifacts were synced to S3, and container logs went to CloudWatch. `/health` returned 200. The instance was terminated afterwards, so there is no live AWS URL; the live demo runs on Render. Evidence: `screenshots/AWS_PROOF.md` and `deploy/aws/`. No CPU alarm was set up; single server, HTTP only (learning deployment).
