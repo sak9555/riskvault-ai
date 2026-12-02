@@ -1,0 +1,62 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RiskVault AI Scorer</title>
+<style>
+:root{--bg:#eef2f5;--card:#fff;--tx:#12202c;--mu:#6a7b89;--ac:#0f9d8a;--bd:#dde4ea;--rd:#e5484d;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0c1218;--card:#161f28;--tx:#e8eef2;--mu:#8da0ae;--bd:#25313c;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,sans-serif;padding:16px}
+.w{max-width:960px;margin:auto}h1{font-size:22px;margin:0}.sub{color:var(--mu);margin:2px 0 14px;font-size:12px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px}
+label{display:block;font-size:12px;color:var(--mu);margin:10px 0 3px}
+input,select{width:100%;padding:9px;border-radius:9px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:14px}
+.r{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{margin-top:16px;width:100%;padding:12px;border:0;border-radius:10px;background:var(--ac);color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+button:disabled{opacity:.6}
+.pd{font-size:44px;font-weight:800;line-height:1}.pill{display:inline-block;padding:3px 12px;border-radius:99px;color:#fff;font-size:12px;font-weight:600;margin-left:8px;vertical-align:middle}
+.dec{font-size:18px;font-weight:700;margin:8px 0}.ok{color:#0f9d8a}.no{color:var(--rd)}
+.bar{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:12px}.bar i{flex:0 0 130px;font-style:normal}
+.bar div{flex:1;height:10px;background:var(--bd);border-radius:5px;position:relative}.bar u{position:absolute;top:0;height:10px;border-radius:5px}
+.ex{background:var(--bg);border-radius:10px;padding:12px;margin-top:12px;font-size:13px}
+.m{color:var(--mu);font-size:12px;margin-top:10px}
+</style></head><body><div class="w">
+<h1>🛡️ RiskVault AI · Live Scorer</h1><div class="sub">Sends the applicant to your deployed FastAPI model and shows the decision with reasons.</div>
+<div class="g">
+<div class="c"><form id="f">
+<div class="r"><div><label>Age</label><input id="person_age" type="number" value="28" min="18" max="100"></div>
+<div><label>Annual income ($)</label><input id="person_income" type="number" value="45000" min="1"></div></div>
+<div class="r"><div><label>Employment years</label><input id="person_emp_length" type="number" value="3" min="0"></div>
+<div><label>Credit history (years)</label><input id="cb_person_cred_hist_length" type="number" value="4" min="0"></div></div>
+<div class="r"><div><label>Loan amount ($)</label><input id="loan_amnt" type="number" value="12000" min="1"></div>
+<div><label>Interest rate (%)</label><input id="loan_int_rate" type="number" step="0.1" value="13.5" min="0" max="40"></div></div>
+<label>Home ownership</label><select id="person_home_ownership"><option>RENT</option><option>OWN</option><option>MORTGAGE</option><option>OTHER</option></select>
+<label>Loan intent</label><select id="loan_intent"><option>PERSONAL</option><option>VENTURE</option><option>EDUCATION</option><option>HOMEIMPROVEMENT</option><option>MEDICAL</option><option>DEBTCONSOLIDATION</option></select>
+<div class="r"><div><label>Loan grade</label><select id="loan_grade"><option>A</option><option>B</option><option selected>C</option><option>D</option><option>E</option><option>F</option><option>G</option></select></div>
+<div><label>Prior default on file</label><select id="cb_person_default_on_file"><option>N</option><option>Y</option></select></div></div>
+<button id="go" type="submit">Score applicant</button></form></div>
+<div class="c" id="out"><div class="m">Fill in the form and click <b>Score applicant</b>. The first request after a quiet period can take up to a minute while the free server wakes up.</div></div>
+</div></div>
+<script>
+const API="https://riskvault-ai.onrender.com";
+const $=i=>document.getElementById(i),NUM=["person_age","person_income","person_emp_length","cb_person_cred_hist_length","loan_amnt","loan_int_rate"],
+STR=["person_home_ownership","loan_intent","loan_grade","cb_person_default_on_file"],
+NAME={person_age:"Age",person_income:"Income",person_emp_length:"Employment length",loan_amnt:"Loan amount",loan_int_rate:"Interest rate",loan_percent_income:"Loan-to-income ratio",cb_person_cred_hist_length:"Credit history length",person_home_ownership:"Home ownership",loan_intent:"Loan purpose",loan_grade:"Loan grade",cb_person_default_on_file:"Prior default"},
+COL={LOW:"#0f9d8a",MEDIUM:"#e6a700",HIGH:"#f0702a",VERY_HIGH:"#e5484d"};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+$("f").onsubmit=async e=>{e.preventDefault();const b=$("go");b.disabled=true;b.textContent="Scoring… (server may be waking up)";
+const body={};NUM.forEach(k=>body[k]=+$(k).value);STR.forEach(k=>body[k]=$(k).value);
+const ac=new AbortController(),t=setTimeout(()=>ac.abort(),90000);
+try{const r=await fetch(API+"/score",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:ac.signal});
+if(!r.ok)throw new Error("API returned "+r.status+": "+(await r.text()).slice(0,200));show(await r.json())}
+catch(err){$("out").innerHTML='<div class="no"><b>Could not reach the API.</b></div><div class="m">'+esc(err.message)+'<br>Check that '+API+'/docs opens, then try again.</div>'}
+finally{clearTimeout(t);b.disabled=false;b.textContent="Score applicant"}};
+function show(d){const p=(d.default_probability*100).toFixed(1),ok=d.decision==="APPROVE",mx=Math.max(...d.top_reasons.map(x=>Math.abs(x.impact_pp)),1);
+const bars=d.top_reasons.map(x=>`<div class="bar"><i>${esc(NAME[x.feature]||x.feature)}</i><div><u style="${x.impact_pp>0?"left":"right"}:50%;width:${Math.abs(x.impact_pp)/mx*50}%;background:${x.impact_pp>0?"#e5484d":"#0f9d8a"}"></u></div><span>${x.impact_pp>0?"+":""}${x.impact_pp} pp</span></div>`).join("");
+const up=d.top_reasons.filter(x=>x.impact_pp>0).map(x=>(NAME[x.feature]||x.feature).toLowerCase()),dn=d.top_reasons.filter(x=>x.impact_pp<0).map(x=>(NAME[x.feature]||x.feature).toLowerCase());
+const txt=`The model estimates a ${p}% chance of default, ${ok?"below":"above"} the approval cutoff of ${(d.cutoff*100).toFixed(0)}%, so the recommendation is to ${ok?"approve":"decline"}. `+(up.length?`Risk is pushed up mainly by ${up.join(", ")}. `:"")+(dn.length?`Risk is reduced by ${dn.join(", ")}.`:"");
+$("out").innerHTML=`<div class="pd">${p}%<span class="pill" style="background:${COL[d.risk_bucket]||"#666"}">${esc(d.risk_bucket.replace("_"," "))} RISK</span></div>
+<div class="dec ${ok?"ok":"no"}">${esc(d.decision)} · credit score ${d.credit_score}</div>
+<h3 style="font-size:13px;margin:14px 0 4px">Top reasons (change in default probability)</h3>${bars}
+<div class="ex"><b>Plain-English explanation</b><br>${esc(txt)}</div>
+<div class="m">Model version ${esc(d.model_version)} · synthetic training data · for demonstration only</div>`}
+</script></body></html>
