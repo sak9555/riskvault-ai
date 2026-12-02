@@ -20,3 +20,10 @@ RiskVault AI ran on AWS (Free plan, Sydney ap-southeast-2) and was cleaned up af
 
 Stack: Docker (FastAPI + trained model) on EC2, IAM role with least-privilege access (no access keys), S3 for dated artifacts, CloudWatch Logs.
 Limits: no CPU alarm; single server, HTTP only. The public IP no longer works.
+**5. EC2 instance running**
+
+![ec2](aws_03_ec2_running.jpg)
+
+**6. CloudWatch logs: container requests**
+
+![logs](aws_05_cloudwatch_logs.jpg)
