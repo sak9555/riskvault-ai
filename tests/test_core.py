@@ -22,3 +22,16 @@ def test_score_monotonic_in_risk():
     risky = score_one({**APP, "loan_amnt": 30000, "person_income": 25000, "cb_person_default_on_file": "Y"})
     assert risky["default_probability"] > safe["default_probability"]
     assert safe["decision"] == "APPROVE" and risky["decision"] == "DECLINE"
+
+
+def test_rag_retrieves_policy():
+    from src.rag import retrieve, answer
+    assert retrieve("maximum loan to income ratio")[0]["title"].startswith("Debt-to-income")
+    assert "How to improve a declined application" in answer("how can I improve a declined application")["sources"]
+
+
+def test_rag_explains_decline():
+    from src.rag import answer
+    risky = score_one({**APP, "loan_amnt": 30000, "person_income": 25000, "cb_person_default_on_file": "Y"})
+    out = answer("why was this declined?", risky)
+    assert "declined" in out["answer"] and out["sources"]

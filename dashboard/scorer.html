@@ -19,6 +19,10 @@ button:disabled{opacity:.6}
 .bar div{flex:1;height:10px;background:var(--bd);border-radius:5px;position:relative}.bar u{position:absolute;top:0;height:10px;border-radius:5px}
 .ex{background:var(--bg);border-radius:10px;padding:12px;margin-top:12px;font-size:13px}
 .m{color:var(--mu);font-size:12px;margin-top:10px}
+.chat{margin-top:16px;border-top:1px solid var(--bd);padding-top:12px}.chat h3{font-size:13px;margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.chips button{width:auto;margin:0;padding:5px 10px;font-size:12px;font-weight:500;background:var(--bg);color:var(--tx);border:1px solid var(--bd)}
+.q{display:flex;gap:6px}.q input{flex:1}.q button{width:auto;margin:0;padding:9px 14px}
+.a{background:var(--bg);border-radius:10px;padding:12px;margin-top:10px;font-size:13px;white-space:pre-wrap}.src{color:var(--mu);font-size:11px;margin-top:6px}
 </style></head><body><div class="w">
 <h1>🛡️ RiskVault AI · Live Scorer</h1><div class="sub">Sends the applicant to your deployed FastAPI model and shows the decision with reasons.</div>
 <div class="g">
@@ -58,5 +62,16 @@ $("out").innerHTML=`<div class="pd">${p}%<span class="pill" style="background:${
 <div class="dec ${ok?"ok":"no"}">${esc(d.decision)} · credit score ${d.credit_score}</div>
 <h3 style="font-size:13px;margin:14px 0 4px">Top reasons (change in default probability)</h3>${bars}
 <div class="ex"><b>Plain-English explanation</b><br>${esc(txt)}</div>
-<div class="m">Model version ${esc(d.model_version)} · synthetic training data · for demonstration only</div>`}
+<div class="m">Model version ${esc(d.model_version)} · synthetic training data · for demonstration only</div><div class="chat"><h3>💬 Ask the credit policy assistant</h3>
+<div class="chips"><button type="button" data-q="Why was this applicant declined?">Why this decision?</button><button type="button" data-q="How can this applicant improve the application?">How to improve?</button><button type="button" data-q="What is the maximum loan to income ratio?">Max loan-to-income?</button><button type="button" data-q="How do you check fairness?">Fairness</button></div>
+<div class="q"><input id="qi" placeholder="Ask about the decision or the policy…"><button type="button" id="qb">Ask</button></div><div id="ans"></div></div>`;wire()}
+
+function applicant(){const b={};NUM.forEach(k=>b[k]=+$(k).value);STR.forEach(k=>b[k]=$(k).value);return b}
+async function ask(q){if(!q.trim())return;$("ans").innerHTML='<div class="a">Thinking…</div>';
+try{const r=await fetch(API+"/assist",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q,applicant:applicant()})});
+if(!r.ok)throw new Error("API returned "+r.status+". Redeploy the API with the /assist endpoint.");
+const d=await r.json();$("ans").innerHTML='<div class="a">'+esc(d.answer)+'</div><div class="src">Sources: '+esc(d.sources.join(" · ")||"none")+'</div>'}
+catch(e){$("ans").innerHTML='<div class="a no">'+esc(e.message)+'</div>'}}
+function wire(){document.querySelectorAll(".chips button").forEach(b=>b.onclick=()=>{$("qi").value=b.dataset.q;ask(b.dataset.q)});
+$("qb").onclick=()=>ask($("qi").value);$("qi").onkeydown=e=>{if(e.key==="Enter")ask($("qi").value)}}
 </script></body></html>

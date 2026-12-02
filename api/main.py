@@ -1,11 +1,12 @@
 """uvicorn api.main:app --reload   ->  http://localhost:8000/docs"""
-from typing import Literal
+from typing import Literal, Optional
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
+from fastapi.middleware.cors import CORSMiddleware
 from src.score import score_one, bundle
+from src.rag import answer
 
 app = FastAPI(title="RiskVault AI", version="1.0")
-from fastapi.middleware.cors import CORSMiddleware
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 
@@ -30,3 +31,16 @@ def health():
 @app.post("/score")
 def score(a: Applicant):
     return score_one(a.model_dump())
+
+
+class AssistRequest(BaseModel):
+    question: str = Field(min_length=2, max_length=500)
+    applicant: Optional[Applicant] = None
+
+
+@app.post("/assist")
+def assist(req: AssistRequest):
+    scored = score_one(req.applicant.model_dump()) if req.applicant else None
+    out = answer(req.question, scored)
+    out["scored"] = scored
+    return out
