@@ -48,3 +48,5 @@ Honest note: on this data the scorecard is within ~0.003 AUC of gradient boostin
 
 ## Power BI
 Connect to PostgreSQL view `mart_default_insights` (`sql/schema.sql`) to rebuild the NOVA dashboard (intent, grade, age, risk bucket, quarter drill).
+## AWS deployment (prepared)
+`deploy/aws/` has scripts and a step-by-step guide to run this API on EC2 (Docker), store model artifacts in S3, use an IAM role instead of keys, and ship logs to CloudWatch. Not yet deployed; the live demo runs on Render.
