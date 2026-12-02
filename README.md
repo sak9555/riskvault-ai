@@ -1,5 +1,7 @@
 # RiskVault AI – Intelligent Credit Risk & Loan Default Prediction Platform
 Live API: https://riskvault-ai.onrender.com/docs
+Live scorer page: dashboard/scorer.html
+![Live scorer](screenshots/scorer_demo.png)
 
 End-to-end credit risk project: modelling, **business-driven decisions**, **calibration**, **fairness audit**,
 **explainability**, **drift monitoring**, a **FastAPI** scoring service, an **Airflow** DAG and a **PostgreSQL → Power BI** mart.
