@@ -2,6 +2,8 @@
 Live API: https://riskvault-ai.onrender.com/docs
 Live scorer page: dashboard/scorer.html
 ![Live scorer](screenshots/scorer_demo.png)
+Policy assistant (RAG): ask "why was this declined?" and get the model's reasons plus the matching credit policy.
+![Assistant](screenshots/assistant_demo.png)
 
 End-to-end credit risk project: modelling, **business-driven decisions**, **calibration**, **fairness audit**,
 **explainability**, **drift monitoring**, a **FastAPI** scoring service, an **Airflow** DAG and a **PostgreSQL → Power BI** mart.
