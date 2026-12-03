@@ -40,7 +40,7 @@ See `artifacts/metrics.json` and `artifacts/report.png` after training. On the r
 raises simulated portfolio profit by several $M versus approving everyone, and all groups pass the 4/5 rule.
 Honest note: on this data the scorecard is within ~0.003 AUC of gradient boosting – exactly why banks still use scorecards.
 
-## Limitations (say these in interviews)
+## Limitations 
 - Outcomes only exist for approved loans (selection bias). Reject inference is not implemented; next step: parcelling / augmentation.
 - Synthetic data results are not real-world performance. Re-run on Kaggle/Lending Club data.
 - Gender is audited only, never used as a model feature. Age is used by the model; check your jurisdiction's rules.
