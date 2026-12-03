@@ -50,3 +50,13 @@ Honest note: on this data the scorecard is within ~0.003 AUC of gradient boostin
 Connect to PostgreSQL view `mart_default_insights` (`sql/schema.sql`) to rebuild the NOVA dashboard (intent, grade, age, risk bucket, quarter drill).
 ## AWS deployment
 Deployed and tested on 2 Dec 2026 (AWS Free plan, Sydney `ap-southeast-2`): the Docker image ran on EC2 (t3.micro) with an IAM role instead of access keys, model artifacts were synced to S3, and container logs went to CloudWatch. `/health` returned 200. The instance was terminated afterwards, so there is no live AWS URL; the live demo runs on Render. Evidence: `screenshots/AWS_PROOF.md` and `deploy/aws/`. No CPU alarm was set up; single server, HTTP only (learning deployment).
+**AWS evidence (Dec 2026, Free plan, Sydney):**
+
+| Step | Screenshot |
+|---|---|
+| Model artifacts synced to S3 from EC2 | ![S3 sync](screenshots/aws_01_s3_sync_terminal.png) |
+| API `/health` returned 200 | ![health 200](screenshots/aws_02_api_health_200.png) |
+| EC2 instance running | ![EC2 running](screenshots/aws_03_ec2_running.jpg) |
+| Dated model files in S3 | ![S3 artifacts](screenshots/aws_04_s3_artifacts.png) |
+| Container logs in CloudWatch | ![CloudWatch logs](screenshots/aws_05_cloudwatch_logs.jpg) |
+| Instance terminated afterwards (no ongoing cost) | ![EC2 terminated](screenshots/aws_06_ec2_terminated.png) |
